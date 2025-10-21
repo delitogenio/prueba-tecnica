@@ -1,0 +1,6 @@
+---
+alwaysApply: true
+---
+Create the git repository
+Create branch per microservice
+Create a commit for each step in the corresponding branch, adding the corresponding comment

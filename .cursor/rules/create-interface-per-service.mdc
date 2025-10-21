@@ -1,0 +1,4 @@
+---
+alwaysApply: true
+---
+Create an interface for each service when using srping boot
