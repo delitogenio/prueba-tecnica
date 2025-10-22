@@ -1,5 +1,5 @@
 # Multi-stage build for Products Service
-FROM maven:3.9.5-openjdk-17-slim AS build
+FROM maven:3.9.5-eclipse-temurin-17-alpine AS build
 
 # Set working directory
 WORKDIR /app
@@ -17,13 +17,16 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 # Runtime stage
-FROM openjdk:17-jre-slim
+FROM eclipse-temurin:17-jre-alpine
 
 # Set working directory
 WORKDIR /app
 
 # Create non-root user for security
-RUN groupadd -r appuser && useradd -r -g appuser appuser
+RUN addgroup -g 1001 appuser && adduser -D -u 1001 -G appuser appuser
+
+# Install curl for health check
+RUN apk add --no-cache curl
 
 # Copy the built JAR from build stage
 COPY --from=build /app/target/products-service-1.0.0.jar app.jar
