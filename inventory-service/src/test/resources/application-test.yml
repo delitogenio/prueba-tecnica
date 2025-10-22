@@ -37,6 +37,8 @@ resilience4j:
     instances:
       productsService:
         registerHealthIndicator: false
+        recordExceptions:
+          - java.lang.RuntimeException
   retry:
     instances:
       productsService:

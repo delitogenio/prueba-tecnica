@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 @Service
@@ -34,12 +35,12 @@ public class InventoryServiceImpl implements InventoryService {
     public CompletableFuture<ResourceObject> getInventoryByProductId(Long productId) {
         log.info("Getting inventory for product ID: {}", productId);
         
-        // Get product information from Products service
-        ProductDto productDto = productsServiceClient.getProductById(productId);
-        
-        // Get inventory information
+        // Get inventory information first
         Inventory inventory = inventoryRepository.findByProductoId(productId)
                 .orElseThrow(() -> new RuntimeException("Inventory not found for product ID: " + productId));
+        
+        // Get product information from Products service
+        ProductDto productDto = productsServiceClient.getProductById(productId);
         
         // Emit inventory change event
         emitInventoryEvent("INVENTORY_QUERIED", productId, inventory.getCantidad());
@@ -94,8 +95,14 @@ public class InventoryServiceImpl implements InventoryService {
     public CompletableFuture<ResourceObject> getInventoryByProductIdFallback(Long productId, Exception ex) {
         log.warn("Products service is unavailable, returning inventory without product details for product ID: {}", productId);
         
-        Inventory inventory = inventoryRepository.findByProductoId(productId)
-                .orElseThrow(() -> new RuntimeException("Inventory not found for product ID: " + productId));
+        Optional<Inventory> inventoryOpt = inventoryRepository.findByProductoId(productId);
+        
+        if (inventoryOpt.isEmpty()) {
+            // If inventory doesn't exist, throw the exception to be handled by the controller
+            return CompletableFuture.failedFuture(new RuntimeException("Inventory not found for product ID: " + productId));
+        }
+        
+        Inventory inventory = inventoryOpt.get();
         
         Map<String, Object> attributes = new HashMap<>();
         attributes.put("producto_id", inventory.getProductoId());

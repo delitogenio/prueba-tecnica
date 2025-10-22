@@ -43,6 +43,7 @@ resilience4j:
         recordExceptions:
           - java.util.concurrent.TimeoutException
           - java.io.IOException
+          - java.lang.RuntimeException
           - org.springframework.web.client.HttpServerErrorException
           - org.springframework.web.client.ResourceAccessException
   retry:
