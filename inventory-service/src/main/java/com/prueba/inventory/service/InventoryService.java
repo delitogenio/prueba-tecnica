@@ -2,9 +2,11 @@ package com.prueba.inventory.service;
 
 import com.prueba.inventory.dto.ResourceObject;
 
+import java.util.concurrent.CompletableFuture;
+
 public interface InventoryService {
     
-    ResourceObject getInventoryByProductId(Long productId);
+    CompletableFuture<ResourceObject> getInventoryByProductId(Long productId);
     
     ResourceObject updateInventoryQuantity(Long productId, Integer newQuantity);
 }

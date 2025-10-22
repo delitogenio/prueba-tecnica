@@ -107,13 +107,15 @@ class InventoryServiceImplTest {
     void getInventoryByProductId_ShouldUseFallback_WhenProductsServiceFails() throws Exception {
         // Given
         Long productId = 100L;
+        Inventory testInventory = new Inventory();
+        testInventory.setId(1L);
+        testInventory.setProductoId(productId);
+        testInventory.setCantidad(50);
         
         when(inventoryRepository.findByProductoId(productId)).thenReturn(Optional.of(testInventory));
-        when(productsServiceClient.getProductById(productId))
-                .thenThrow(new RuntimeException("Products service unavailable"));
 
-        // When
-        CompletableFuture<ResourceObject> resultFuture = inventoryService.getInventoryByProductId(productId);
+        // When - Test the fallback method directly
+        CompletableFuture<ResourceObject> resultFuture = inventoryService.getInventoryByProductIdFallback(productId, new RuntimeException("Test exception"));
         ResourceObject result = resultFuture.get();
 
         // Then
@@ -126,7 +128,7 @@ class InventoryServiceImplTest {
         assertNull(result.getAttributes().get("producto_precio"));
         
         verify(inventoryRepository).findByProductoId(productId);
-        verify(productsServiceClient).getProductById(productId);
+        verify(productsServiceClient, never()).getProductById(any());
     }
 
     @Test

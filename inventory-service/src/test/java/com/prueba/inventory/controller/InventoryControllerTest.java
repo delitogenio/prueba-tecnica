@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -15,13 +17,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
+import org.springframework.test.web.servlet.MvcResult;
 
 @WebMvcTest(InventoryController.class)
+@Import(com.prueba.inventory.config.TestSecurityConfig.class)
 class InventoryControllerTest {
 
     @Autowired
@@ -50,8 +57,12 @@ class InventoryControllerTest {
                 .thenReturn(CompletableFuture.completedFuture(mockInventory));
 
         // When & Then
-        mockMvc.perform(get("/api/inventory/" + productId)
+        MvcResult mvcResult = mockMvc.perform(get("/api/inventory/" + productId)
                         .header("X-API-Key", "inventory-api-key-123"))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        
+        mockMvc.perform(asyncDispatch(mvcResult))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.type").value("inventory"))
                 .andExpect(jsonPath("$.data.id").value("1"))
@@ -72,9 +83,16 @@ class InventoryControllerTest {
                         new RuntimeException("Inventory not found for product ID: 999")));
 
         // When & Then
-        mockMvc.perform(get("/api/inventory/" + productId)
+        MvcResult mvcResult = mockMvc.perform(get("/api/inventory/" + productId)
                         .header("X-API-Key", "inventory-api-key-123"))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+        
+        mockMvc.perform(asyncDispatch(mvcResult))
                 .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errors[0].status").value("404"))
+                .andExpect(jsonPath("$.errors[0].code").value("INVENTORY_NOT_FOUND"))
+                .andExpect(jsonPath("$.errors[0].title").value("Inventory Not Found"))
                 .andExpect(jsonPath("$.errors[0].detail").value("Inventory not found for product ID: 999"));
     }
 

@@ -1,5 +1,6 @@
 package com.prueba.inventory.controller;
 
+import com.prueba.inventory.dto.ErrorResponse;
 import com.prueba.inventory.dto.JsonApiResponse;
 import com.prueba.inventory.dto.Links;
 import com.prueba.inventory.dto.ResourceObject;
@@ -18,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 @RestController
@@ -51,6 +53,23 @@ public class InventoryController {
                     response.setLinks(links);
                     
                     return ResponseEntity.ok(response);
+                })
+                .exceptionally(throwable -> {
+                    log.error("Error retrieving inventory for product ID: {}", productId, throwable);
+                    // Unwrap CompletionException if present
+                    Throwable cause = throwable.getCause() != null ? throwable.getCause() : throwable;
+                    
+                    // Create error response
+                    ErrorResponse.ErrorDetail errorDetail = new ErrorResponse.ErrorDetail();
+                    errorDetail.setStatus("404");
+                    errorDetail.setCode("INVENTORY_NOT_FOUND");
+                    errorDetail.setTitle("Inventory Not Found");
+                    errorDetail.setDetail(cause.getMessage());
+                    
+                    JsonApiResponse<ResourceObject> errorResponse = new JsonApiResponse<>();
+                    errorResponse.setErrors(List.of(errorDetail));
+                    
+                    return ResponseEntity.status(404).body(errorResponse);
                 });
     }
     
