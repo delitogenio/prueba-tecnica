@@ -3,7 +3,6 @@ package com.prueba.products.controller;
 import com.prueba.products.dto.JsonApiResponse;
 import com.prueba.products.dto.Links;
 import com.prueba.products.dto.ResourceObject;
-import com.prueba.products.model.Product;
 import com.prueba.products.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

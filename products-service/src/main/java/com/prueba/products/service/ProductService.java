@@ -1,7 +1,6 @@
 package com.prueba.products.service;
 
 import com.prueba.products.dto.ResourceObject;
-import com.prueba.products.model.Product;
 import org.springframework.data.domain.Page;
 
 import java.math.BigDecimal;

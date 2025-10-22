@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -40,7 +41,7 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
         
         if (apiKey == null || apiKey.isEmpty()) {
             log.warn("Missing API key in request to: {}", requestURI);
-            response.setStatus(401);
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.setContentType("application/json");
             response.getWriter().write("{\"error\": \"Missing API key\"}");
             return;
@@ -48,7 +49,7 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
         
         if (!validApiKey.equals(apiKey)) {
             log.warn("Invalid API key in request to: {}", requestURI);
-            response.setStatus(401);
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.setContentType("application/json");
             response.getWriter().write("{\"error\": \"Invalid API key\"}");
             return;
